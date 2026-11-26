@@ -1,58 +1,71 @@
-# Investigating Code Similarity Patterns in LLM-Generated and Human-Written Programming Solutions - CSEDU 2026
+# Investigating Code Similarity Patterns in LLM-Generated and Human-Written Programming Solutions (CSEDU 2026)
 
-This repository contains the dataset and analysis scripts for the research paper: **"Investigating Code Similarity Patterns in LLM-Generated and Human-Written Programming Solutions"**. The paper was accepted to the 18th International Conference on Computer Supported Education (CSEDU 2026) in Benidorm, Spain (https://csedu.scitevents.org/Home.aspx).
+This repository contains the dataset and analysis scripts for the paper **"Investigating Code Similarity Patterns in LLM-Generated and Human-Written Programming Solutions"**, presented at the 18th International Conference on Computer Supported Education ([CSEDU 2026](https://csedu.scitevents.org/Home.aspx)), Benidorm, Spain. The paper received the **Best Position Paper Honorable Mention**.
 
----
+**Authors:** Paulina Gacek, Bartosz Gdowski, Konrad Szymański, Wojciech Żmuda
+(AGH University of Krakow, Faculty of Electrical Engineering, Automatics, IT and Biomedical Engineering)
 
-### **Authors**
-* Paulina Gacek
-* Bartosz Gdowski
-* Konrad Szymański
-* Wojciech Żmuda
+Original repository: [paulinagacek/leetcode-dataset](https://github.com/paulinagacek/leetcode-dataset)
 
-(*AGH University of Krakow, Faculty of Electrical Engineering, Automatics, IT and Biomedical Engineering*)
+## My contribution
 
----
-### **Original respository**
+I worked on the data generation for the study: automation scripts that collected and generated the solutions in the dataset. I am also a co-author of the paper.
 
-[https://github.com/sprawdzarka-aisd/plagiarism-detection-tools-comparison](https://github.com/paulinagacek/leetcode-dataset)
+## Dataset
 
----
+The dataset contains **9,000 Python solutions** to **100 LeetCode Medium** problems:
 
-### **Setup & Installation**
+| Source | Solutions | Folder |
+| --- | --- | --- |
+| Human, community solutions submitted before December 2022 (no LLM contamination) | 5,000 | `human_medium/` |
+| GPT-5.2, zero-shot prompting | 2,000 | `ai_medium/` |
+| Gemini 3 Flash, zero-shot prompting | 2,000 | `ai_medium/` |
 
-To set up the environment and replicate the analysis:
+The problems cover dynamic programming, graph traversal, greedy algorithms and other common paradigms.
+
+## Repository structure
+
+```
+human_medium/            human solutions, one folder per problem
+ai_medium/               LLM solutions, one folder per problem
+prompts/                 prompts used to generate the LLM solutions
+official_solutions/      official LeetCode solutions
+obfuscation/             multi-level code obfuscator (lexical, structural, control flow)
+obfuscated_solutions/    obfuscated versions of the official solutions
+analysis/                scripts used for the results in the paper
+get_human_solutions.py   collects community solutions
+get_official_solutions.py
+leetcode_problems.csv    list of problems
+```
+
+## Setup
 
 ```bash
-# Create and activate a virtual environment
 python3 -m venv .venv
 source .venv/bin/activate
-
-# Install dependencies
 pip install -r requirements.txt
 ```
 
----
+## Running the analysis
 
-### **Dataset Overview**
-The dataset comprises **9,000 solutions** for **100 LeetCode Medium** algorithmic tasks, distributed as follows:
-* **Human Solutions (5,000):** Collected from pre-2023 community submissions to ensure no AI contamination.
-* **GPT-5.2 Solutions (2,000):** Generated via zero-shot prompting using OpenAI's GPT-5.2 (2026).
-* **Gemini 3.0 Flash Solutions (2,000):** Generated using Google DeepMind's Gemini 3.0 Flash (2026).
+Run the scripts from the repository root:
 
-Tasks cover diverse paradigms, including dynamic programming, graph traversal, and greedy algorithms.
+```bash
+python analysis/structural_analysis.py           # AST-based structural similarity
+python analysis/comments_similarity_analysis.py  # TF-IDF similarity of comments
+python analysis/identifier_diversity_analysis.py # identifier entropy and overlap
+```
 
----
+Plots are saved to `plots/`.
 
-### **Methodology**
-The analysis evaluates code similarity across three primary dimensions:
-1.  **Structural Similarity:** Computed using Jaccard overlap of **AST (Abstract Syntax Tree) subtree hashes** on normalized code.
-2.  **Comment Analysis:** Lexical convergence of natural language documentation measured via **TF-IDF cosine similarity**.
-3.  **Identifier Diversity:** Measurement of naming variability using **Shannon entropy** and cross-solution Jaccard overlap of user-defined identifiers.
+## Methodology
 
----
+1. **Structural similarity:** Jaccard overlap of hashed AST subtrees computed on normalized code.
+2. **Comments:** TF-IDF cosine similarity of comments and docstrings.
+3. **Identifiers:** Shannon entropy of identifier names and Jaccard overlap of user-defined identifiers between solutions.
 
-### **Key Findings**
-* **Structural Convergence:** LLM solutions occupy a highly concentrated region of the solution space. Intra-group structural similarity for AI models exceeds **75%**, compared to only **28%** for human-written solutions.
-* **Model-Specific Signatures:** AI models exhibit unique "fingerprints." GPT-5.2 tends toward sparse, structurally cloned outputs, while Gemini 3.0 Flash produces verbose, templated documentation.
-* **Lexical Determinism:** LLMs demonstrate a constrained algorithmic vocabulary, frequently reusing identical identifier sets and commentary patterns across independent generations.
+## Key findings
+
+- **Structural convergence:** LLM solutions are much more alike than human ones. Intra-group structural similarity is above **75%** for both models and about **28%** for humans.
+- **Model-specific signatures:** GPT-5.2 tends to produce short, structurally cloned solutions, while Gemini 3 Flash produces longer, templated documentation.
+- **Lexical determinism:** both models reuse the same identifier names and comment patterns across independent generations.
